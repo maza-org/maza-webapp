@@ -180,6 +180,18 @@ export default function AppNavigator() {
             />
             <Stack.Screen name="Main" component={MainTabs} />
             <Stack.Screen name="CompleteBirthDate" component={CompleteBirthDateScreen} />
+            <Stack.Screen name="ImpactAssessment" component={ImpactAssessmentScreen} />
+            <Stack.Screen name="LessonViewer" component={LessonViewerScreen} />
+            <Stack.Screen name="JobDetail" component={JobDetailScreen} />
+            <Stack.Screen name="MyCertificates" component={MyCertificatesScreen} />
+            <Stack.Screen name="NotificationsInbox" component={NotificationsInboxScreen} />
+            <Stack.Screen name="Notificacoes" component={NotificacoesScreen} />
+            <Stack.Screen name="Configuracoes" component={ConfiguracoesScreen} />
+            <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+            <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
+            <Stack.Screen name="CareerOutcomes" component={CareerOutcomesScreen} />
+            <Stack.Screen name="CourseForum" component={CourseForumScreen} />
+            <Stack.Screen name="HowItWorksStory" component={HowItWorksStoryScreen} />
             <Stack.Screen
               name="CourseDetail"
               component={CourseDetailScreen}

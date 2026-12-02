@@ -18,6 +18,8 @@ test('valid ISO date and backend UTC timestamp retain the calendar birthday', ()
 test('both assessment branches and deep links expose the focused profile screen', () => {
   const nav = fs.readFileSync('src/navigation/AppNavigator.tsx', 'utf8');
   assert.equal((nav.match(/name="CompleteBirthDate"/g) || []).length, 2);
+  const onboarding = nav.slice(nav.indexOf(') : !assessmentDone ? ('), nav.indexOf('// ── Logged in + assessment done'));
+  for (const screen of ['LessonViewer', 'JobDetail', 'EditProfile', 'Configuracoes', 'MyCertificates']) assert(onboarding.includes(`name="${screen}"`), screen);
   const links = fs.readFileSync('src/navigation/linking.ts', 'utf8');
   assert.equal((links.match(/CompleteBirthDate: 'perfil\/data-nascimento'/g) || []).length, 2);
 });
