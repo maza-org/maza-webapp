@@ -13,6 +13,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { downloadCertificatePDF } from '../utils/certificateGenerator';
 import { safeVerificationUrl } from '../utils/certificateVerification';
 import { shareCertificateLink } from '../services/certificateSharing';
+import { validBirthday } from '../utils/assessmentBirthday';
 
 // ── Palette of rich, dark card backgrounds (one per pathway) ─────────────────
 const CARD_PALETTE = [
@@ -184,6 +185,10 @@ export default function BadgesScreen({ navigation }: any) {
   ];
 
   const startSelfAssessment = async () => {
+    if (!validBirthday(user?.dob)) {
+      navigation.navigate('BotAssessment');
+      return;
+    }
     setStartingAssessment(true);
     try {
       const res = await api.post('/bot/reset');

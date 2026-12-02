@@ -36,6 +36,7 @@ const lazyScreen = <T extends React.ComponentType<any>>(
 const OnboardingScreen = lazyScreen(() => import('../screens/OnboardingScreen'));
 const RegisterScreen = lazyScreen(() => import('../screens/RegisterScreen'));
 const BotAssessmentScreen = lazyScreen(() => import('../screens/BotAssessmentScreen'));
+const CompleteBirthDateScreen = lazyScreen(() => import('../screens/CompleteBirthDateScreen'));
 const HomeScreen = lazyScreen(() => import('../screens/HomeScreen'));
 const CoursesScreen = lazyScreen(() => import('../screens/CoursesScreen'));
 const CourseDetailScreen = lazyScreen(() => import('../screens/CourseDetailScreen'));
@@ -178,6 +179,7 @@ export default function AppNavigator() {
               options={{ gestureEnabled: false }}
             />
             <Stack.Screen name="Main" component={MainTabs} />
+            <Stack.Screen name="CompleteBirthDate" component={CompleteBirthDateScreen} />
             <Stack.Screen
               name="CourseDetail"
               component={CourseDetailScreen}
@@ -201,6 +203,7 @@ export default function AppNavigator() {
             <Stack.Screen name="Notificacoes" component={NotificacoesScreen} options={{ title: 'Preferências de notificações' }} />
             <Stack.Screen name="Configuracoes" component={ConfiguracoesScreen} options={{ title: 'Definições' }} />
             <Stack.Screen name="EditProfile" component={EditProfileScreen} options={{ title: 'Editar perfil' }} />
+            <Stack.Screen name="CompleteBirthDate" component={CompleteBirthDateScreen} />
             <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ title: 'Mudar senha' }} />
             <Stack.Screen name="CareerOutcomes" component={CareerOutcomesScreen} options={{ title: 'Resultados profissionais' }} />
             <Stack.Screen name="CourseForum" component={CourseForumScreen} options={{ headerShown: false, title: 'Comunidade do curso' }} />

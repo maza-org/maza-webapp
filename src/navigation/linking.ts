@@ -17,7 +17,7 @@ export function appLinkingConfig(authenticated: boolean, assessmentDone: boolean
   };
   if (!assessmentDone) return {
     initialRouteName: 'BotAssessment',
-    screens: { BotAssessment: '', Main: { ...mainTabs, path: 'inicio' }, CourseDetail: 'curso/:courseId' },
+    screens: { BotAssessment: '', CompleteBirthDate: 'perfil/data-nascimento', Main: { ...mainTabs, path: 'inicio' }, CourseDetail: 'curso/:courseId' },
   };
   return {
     // Deep links need a real in-app destination for the page's Back action.
@@ -33,6 +33,7 @@ export function appLinkingConfig(authenticated: boolean, assessmentDone: boolean
       Notificacoes: 'preferencias/notificacoes',
       Configuracoes: 'definicoes',
       EditProfile: 'perfil/editar',
+      CompleteBirthDate: 'perfil/data-nascimento',
       ChangePassword: 'perfil/mudar-senha',
       CareerOutcomes: 'resultados-profissionais',
       CourseForum: 'curso/:courseId/comunidade',

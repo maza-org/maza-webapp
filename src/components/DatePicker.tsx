@@ -45,8 +45,8 @@ export default function DatePicker({ value, onChange, label, required }: DatePic
     : '';
 
   const handleConfirm = () => {
-    if (day && month && year) {
-      const d = `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+    if (safeDay && month && year) {
+      const d = `${String(safeDay).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
       onChange(d);
     }
     setVisible(false);

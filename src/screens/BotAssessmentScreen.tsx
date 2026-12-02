@@ -12,6 +12,8 @@ import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { bottomSafeSpace } from '../utils/safeArea';
 import * as Network from 'expo-network';
+import { validBirthday } from '../utils/assessmentBirthday';
+import { useIsFocused } from '@react-navigation/native';
 
 const { width } = Dimensions.get('window');
 
@@ -59,6 +61,7 @@ function withPathwayMeta<T extends { name: string; icon?: string | null; color?:
 
 export default function BotAssessmentScreen({ navigation }: any) {
   const { user, updateUser } = useAuth();
+  const isFocused = useIsFocused();
   const insets = useSafeAreaInsets();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -74,11 +77,18 @@ export default function BotAssessmentScreen({ navigation }: any) {
   const flatRef = useRef<FlatList>(null);
   const revealAnim = useRef(new Animated.Value(0)).current;
   const completingRef = useRef(false);
+  const greetingSent = useRef(false);
+  const [profileRequired, setProfileRequired] = useState(!validBirthday(user?.dob));
 
   // Auto-send greeting on mount. The backend sends metadata only on a new session.
   useEffect(() => {
-    sendMessage('Olá', true);
-  }, []);
+    const missing = !validBirthday(user?.dob);
+    setProfileRequired(missing);
+    if (!missing && isFocused && !greetingSent.current) {
+      greetingSent.current = true;
+      sendMessage('Olá', true);
+    }
+  }, [user?.id, user?.dob, isFocused]);
 
   useEffect(() => {
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -109,6 +119,7 @@ export default function BotAssessmentScreen({ navigation }: any) {
   };
 
   const sendMessage = async (text: string, isFirst = false) => {
+    if (!validBirthday(user?.dob) || (profileRequired && !isFirst)) { setProfileRequired(true); return; }
     if (!text.trim()) return;
     if (!isFirst) addMessage('user', text);
     setInput('');
@@ -126,6 +137,11 @@ export default function BotAssessmentScreen({ navigation }: any) {
         message: text,
         isFirst: isFirst || isFirstMessage,
       }, { timeout: 35000 });
+      if (res.data.stage === 'profile_required') {
+        setProfileRequired(true);
+        greetingSent.current = false;
+        return;
+      }
       const { output, pathwayDetected, pathway, sessionId: sid } = res.data;
       if (sid) setSessionId(sid);
       if (isFirstMessage) setIsFirstMessage(false);
@@ -151,6 +167,7 @@ export default function BotAssessmentScreen({ navigation }: any) {
 
   // Load pathways from API when user opens manual picker
   const openManualPicker = async () => {
+    if (!validBirthday(user?.dob) || profileRequired) { setProfileRequired(true); return; }
     if (apiPathways.length === 0) {
       try {
         const res = await api.get('/pathways');
@@ -174,6 +191,7 @@ export default function BotAssessmentScreen({ navigation }: any) {
     setLoading(false);
   };
   const handleStartPathway = async () => {
+    if (!validBirthday(user?.dob) || profileRequired) { setProfileRequired(true); return; }
     if (!detectedPathway || completingRef.current) return;
     completingRef.current = true;
     setCompleting(true);
@@ -239,6 +257,19 @@ export default function BotAssessmentScreen({ navigation }: any) {
       </View>
     );
   };
+
+  if (profileRequired || !validBirthday(user?.dob)) return (
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, alignItems: 'center' }}>
+        <View style={{ width: '100%', maxWidth: 440 }}>
+          <Text style={{ fontSize: 24, fontWeight: '700', color: colors.text, marginBottom: 14 }}>Complete o seu perfil</Text>
+          <Text style={{ fontSize: 16, lineHeight: 25, color: colors.textMuted, marginBottom: 24 }}>Precisamos da sua data de nascimento para recomendar uma jornada adequada à sua idade.</Text>
+          <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('CompleteBirthDate')} style={{ backgroundColor: colors.primary, padding: 16, borderRadius: 8, alignItems: 'center' }}><Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>Adicionar data de nascimento</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('Main')} style={{ padding: 18, alignItems: 'center' }}><Text style={{ color: colors.textMuted }}>Agora não</Text></TouchableOpacity>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
