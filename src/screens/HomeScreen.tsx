@@ -90,6 +90,8 @@ export default function HomeScreen({ navigation }: any) {
   const [loading, setLoading] = useState(true);
   const [careerDueMilestone, setCareerDueMilestone] = useState<number | null>(null);
   const storyCheckStarted = useRef(false);
+  const authActions = useRef({ logout, updateUser });
+  authActions.current = { logout, updateUser };
 
   useFocusEffect(useCallback(() => {
     if (!user?.id || storyCheckStarted.current) return;
@@ -114,11 +116,11 @@ export default function HomeScreen({ navigation }: any) {
       await flushOfflineQueue().catch(() => {});
       const meRes = await api.get('/auth/me').catch((error) => error?.response ?? null);
       if (meRes?.status === 401 || meRes?.status === 404) {
-        await logout();
+        await authActions.current.logout();
         return;
       }
-      if (meRes?.data) {
-        updateUser(meRes.data);
+      if (meRes?.status === 200 && meRes.data) {
+        await authActions.current.updateUser(meRes.data);
       }
 
       const [myData, coursesRes, careerRes] = await Promise.all([
@@ -142,7 +144,7 @@ export default function HomeScreen({ navigation }: any) {
       console.error(e);
     }
     setLoading(false);
-  }, [logout, updateUser]);
+  }, [user?.id]);
 
   // Refresh stats every time the user comes back to the home screen
   useFocusEffect(
